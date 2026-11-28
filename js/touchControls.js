@@ -47,16 +47,17 @@ export class TouchControls {
 
   _buildDOM() {
     this.container.innerHTML = `
-      <!-- Zonă stânga: Joystick deplasare / panoramare (echivalent A / D) -->
+      <!-- Zonă stânga: Joystick analogic 360° pentru mișcarea țintei (sus/jos/stânga/dreapta + panoramare la margini) -->
       <div id="touchMoveZone" class="touch-zone-left">
         <div id="touchMoveBase" class="touch-joy-base">
           <div class="touch-joy-ring"></div>
+          <span class="touch-joy-cross-v">▲<br/>▼</span>
           <span class="touch-joy-arrows">◀ ▶</span>
           <div id="touchMoveKnob" class="touch-joy-knob"></div>
         </div>
       </div>
 
-      <!-- Zonă dreapta: Control țintă / cameră (joystick flotant X/Y) -->
+      <!-- Zonă dreapta: Ajustare fină opțională prin glisare liberă (fără a bloca sloturile de arme) -->
       <div id="touchAimZone" class="touch-zone-right">
         <div id="touchAimFloat" class="touch-aim-float hidden">
           <div id="touchAimKnob" class="touch-aim-knob"></div>

@@ -822,7 +822,7 @@ class DragosRivalsGame {
       if (this._isActivePlayMode()) this.pauseGame();
     });
 
-    // 5 Sloturi Arme
+    // 5 Sloturi Arme (click PC + touchstart instant pe Android fără întârziere sau blocaj)
     [
       [this.ui.slotPistol, 'pistol'],
       [this.ui.slotSniper, 'sniper'],
@@ -830,8 +830,22 @@ class DragosRivalsGame {
       [this.ui.slotMinigun, 'minigun'],
       [this.ui.slotRocket, 'rocket'],
     ].forEach(([el, wid]) => {
+      let lastSlotTouchTs = 0;
+      el.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!this._isActivePlayMode()) return;
+          e.preventDefault();
+          e.stopPropagation();
+          lastSlotTouchTs = performance.now();
+          this.audio.unlock();
+          this.switchWeapon(wid);
+        },
+        { passive: false }
+      );
       el.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (performance.now() - lastSlotTouchTs < 400) return;
         if (this._isActivePlayMode()) this.switchWeapon(wid);
       });
     });
@@ -2569,16 +2583,58 @@ class DragosRivalsGame {
     if (this.keys.left) desiredVel -= GAME_CONSTANTS.CAMERA_MAX_SPEED_KEY;
     if (this.keys.right) desiredVel += GAME_CONSTANTS.CAMERA_MAX_SPEED_KEY;
 
-    // Control Joystick stânga pe Android / Touch (analogic + sprint boost la marginea exterioară)
-    if (this.isTouchMode && this.touchControls && Math.abs(this.touchControls.moveVecX) > 0.01) {
-      const sprintBoost = this.touchControls.moveSprint ? 1.32 : 1.0;
-      const scopeFactor = this.isScoped ? 0.62 : 1.0;
-      desiredVel =
-        this.touchControls.moveVecX * GAME_CONSTANTS.CAMERA_MAX_SPEED_KEY * sprintBoost * scopeFactor;
-    }
+    // Mod Android / Touch: Joystick-ul stâng mișcă ȚINTA (crosshair) 360° în toate direcțiile!
+    // Iar când ținta ajunge aproape de marginile stânga/dreapta, camera panoramează automat lin.
+    if (this.isTouchMode && this.touchControls && this.touchAimAssist) {
+      const effSens = this.touchAimAssist.getEffectiveSensitivity(this.activeWeaponId, this.isScoped);
+      const jx = this.touchControls.moveVecX;
+      const jy = this.touchControls.moveVecY;
+      const joyMag = Math.hypot(jx, jy);
 
-    // Control mouse la marginile laterale — EXCLUSIV pe PC
-    if (!this.isTouchMode && desiredVel === 0 && this.mouseInside) {
+      // Curba non-liniară (precizie fină la mișcări mici + rapiditate la marginea joystick-ului)
+      let joyDx = 0;
+      let joyDy = 0;
+      if (joyMag > 0.01) {
+        const curved = Math.pow(Math.min(1, joyMag), 1.32);
+        const speedBoost = this.touchControls.moveSprint ? 1.25 : 1.0;
+        const baseAimSpeed = 660 * effSens * speedBoost;
+        joyDx = (jx / joyMag) * curved * baseAimSpeed * dt;
+        joyDy = (jy / joyMag) * curved * baseAimSpeed * dt;
+      }
+
+      // Opțional, glisarea din zona dreaptă oferă ajustare fină suplimentară
+      const delta = this.touchControls.consumeAimDelta(this._touchDeltaScratch);
+      const invScale = 1 / Math.max(0.1, this.renderer.scale);
+      const dragDx = delta.dx * invScale * effSens * 1.1;
+      const dragDy = delta.dy * invScale * effSens * 1.1;
+
+      const rawDx = joyDx + dragDx;
+      const rawDy = joyDy + dragDy;
+      const playerIsMoving = joyMag > 0.02 || Math.abs(delta.dx) > 0.01 || Math.abs(delta.dy) > 0.01;
+
+      const assisted = this.touchAimAssist.processAim(this, dt, rawDx, rawDy, playerIsMoving);
+      this.mouseX = Math.max(0, Math.min(this.viewW, this.mouseX + assisted.dx));
+      this.mouseY = Math.max(0, Math.min(this.viewH, this.mouseY + assisted.dy));
+
+      // Panoramare automată fluidă a arenei 2.2x când duci ținta aproape de marginile laterale
+      const edgePx = this.viewW * 0.20;
+      const scopePanFactor = this.isScoped ? 0.58 : 1.0;
+      if (this.mouseX < edgePx && (jx < -0.05 || this.mouseX < this.viewW * 0.11)) {
+        const edgeRatio = Math.max(0.25, 1 - this.mouseX / edgePx);
+        const pushFactor = jx < -0.05 ? Math.max(0.55, Math.abs(jx)) : 0.65;
+        desiredVel =
+          -edgeRatio * pushFactor * GAME_CONSTANTS.CAMERA_MAX_SPEED_MOUSE * scopePanFactor;
+      } else if (
+        this.mouseX > this.viewW - edgePx &&
+        (jx > 0.05 || this.mouseX > this.viewW * 0.89)
+      ) {
+        const edgeRatio = Math.max(0.25, (this.mouseX - (this.viewW - edgePx)) / edgePx);
+        const pushFactor = jx > 0.05 ? Math.max(0.55, Math.abs(jx)) : 0.65;
+        desiredVel =
+          edgeRatio * pushFactor * GAME_CONSTANTS.CAMERA_MAX_SPEED_MOUSE * scopePanFactor;
+      }
+    } else if (desiredVel === 0 && this.mouseInside) {
+      // Control mouse la marginile laterale — EXCLUSIV pe PC
       const edgePx = this.viewW * GAME_CONSTANTS.CAMERA_PAN_EDGE_RATIO;
       const scopeSpeedFactor = this.isScoped ? 0.55 : 1.0;
 
@@ -2594,24 +2650,6 @@ class DragosRivalsGame {
     const blend = Math.min(1, dt * GAME_CONSTANTS.CAMERA_SMOOTHING);
     this.camVel += (desiredVel - this.camVel) * blend;
     this.camX = Math.max(0, Math.min(this.maxCamX, this.camX + this.camVel * dt));
-
-    // Actualizare țintire Touch + Aim Assist (EXCLUSIV Android / Touch)
-    if (this.isTouchMode && this.touchControls && this.touchAimAssist) {
-      const delta = this.touchControls.consumeAimDelta(this._touchDeltaScratch);
-      const effSens = this.touchAimAssist.getEffectiveSensitivity(this.activeWeaponId, this.isScoped);
-      const invScale = 1 / Math.max(0.1, this.renderer.scale);
-      const rawDx = delta.dx * invScale * effSens * 1.15;
-      const rawDy = delta.dy * invScale * effSens * 1.15;
-
-      const playerIsMoving =
-        Math.abs(delta.dx) > 0.01 ||
-        Math.abs(delta.dy) > 0.01 ||
-        Math.abs(this.touchControls.moveVecX) > 0.05;
-
-      const assisted = this.touchAimAssist.processAim(this, dt, rawDx, rawDy, playerIsMoving);
-      this.mouseX = Math.max(0, Math.min(this.viewW, this.mouseX + assisted.dx));
-      this.mouseY = Math.max(0, Math.min(this.viewH, this.mouseY + assisted.dy));
-    }
   }
 
   _updateWeaponsAndFX(dt) {

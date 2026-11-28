@@ -1617,36 +1617,36 @@ kbd {
   line-height: 1.45;
 }
 
-/* Strat controale multi-touch */
+/* Strat controale multi-touch (sub z-index-ul HUD-ului interactiv ca să nu blocheze sloturile de arme!) */
 .touch-controls-layer {
   position: fixed;
   inset: 0;
-  z-index: 18;
+  z-index: 15;
   pointer-events: none;
   touch-action: none;
 }
 
-/* Zona stângă — Joystick analogic deplasare / panoramare */
+/* Zona stângă — Joystick analogic 360° pentru țintire (limitat la colțul stânga-jos ca să nu acopere sloturile de arme) */
 .touch-zone-left {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 36vw;
-  height: 62vh;
+  width: 195px;
+  height: 185px;
   pointer-events: auto;
   touch-action: none;
 }
 
 .touch-joy-base {
   position: absolute;
-  left: calc(22px + env(safe-area-inset-left, 0px));
-  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-  width: 118px;
-  height: 118px;
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.42);
-  border: 3px solid rgba(0, 210, 255, 0.5);
-  box-shadow: inset 0 0 16px rgba(0, 210, 255, 0.16);
+  background: rgba(15, 23, 42, 0.34);
+  border: 2.5px solid rgba(0, 210, 255, 0.45);
+  box-shadow: inset 0 0 14px rgba(0, 210, 255, 0.14);
   display: grid;
   place-items: center;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -1654,39 +1654,49 @@ kbd {
 
 .touch-joy-base.active {
   border-color: var(--cyan);
-  background: rgba(15, 23, 42, 0.58);
-  box-shadow: 0 0 22px rgba(0, 210, 255, 0.38);
+  background: rgba(15, 23, 42, 0.52);
+  box-shadow: 0 0 20px rgba(0, 210, 255, 0.36);
 }
 
 .touch-joy-base.sprint {
   border-color: var(--gold);
-  box-shadow: 0 0 24px rgba(255, 215, 0, 0.55);
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.5);
 }
 
 .touch-joy-ring {
   position: absolute;
   inset: 12px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(255, 255, 255, 0.25);
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
   pointer-events: none;
 }
 
 .touch-joy-arrows {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.25em;
-  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.35em;
+  color: rgba(255, 255, 255, 0.32);
+  pointer-events: none;
+}
+
+.touch-joy-cross-v {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 4.8;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.32);
   pointer-events: none;
 }
 
 .touch-joy-knob {
   position: absolute;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #38BDF8, #0284C7);
-  border: 3px solid var(--outline);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.88), rgba(2, 132, 199, 0.88));
+  border: 2.5px solid var(--outline);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
@@ -1694,13 +1704,13 @@ kbd {
   background: radial-gradient(circle at 35% 35%, #FEF08A, #F59E0B);
 }
 
-/* Zona dreaptă — Control țintă / cameră cu feedback flotant */
+/* Zona dreaptă — Ajustare fină opțională (lasă liberă zona de jos-centru pentru sloturile de arme!) */
 .touch-zone-right {
   position: absolute;
   right: 0;
-  top: 66px;
-  bottom: 0;
-  width: 64vw;
+  top: 52px;
+  bottom: 74px;
+  left: 200px;
   pointer-events: auto;
   touch-action: none;
 }
@@ -1877,68 +1887,172 @@ body.touch-tablet .touch-action-cluster {
 }
 
 /* ==========================================================================
-   ADAPTARE HUD ÎN MODUL ANDROID / TOUCH (ZERO SUPRAPUNERI + SAFE AREAS)
+   ADAPTARE HUD & MENIURI ÎN MODUL ANDROID / TOUCH
+   - HUD sus & jos mai compact și mai transparent pentru vizibilitate maximă
+   - HUD la z-index 22 astfel încât sloturile de arme să poată fi apăsate instant!
+   - Meniuri reduse cu ~30% în dimensiune pe versiunea Android
    ========================================================================== */
 
 body.touch-mode .hud {
-  padding-top: calc(8px + env(safe-area-inset-top, 0px));
-  padding-left: calc(12px + env(safe-area-inset-left, 0px));
-  padding-right: calc(12px + env(safe-area-inset-right, 0px));
+  z-index: 22;
+  padding-top: calc(5px + env(safe-area-inset-top, 0px));
+  padding-left: calc(10px + env(safe-area-inset-left, 0px));
+  padding-right: calc(10px + env(safe-area-inset-right, 0px));
+}
+
+body.touch-mode .rivals-panel {
+  background: rgba(14, 20, 34, 0.54);
+  border-width: 2px;
+  box-shadow: 0 3px 0 rgba(9, 13, 22, 0.72);
+  backdrop-filter: blur(3px);
 }
 
 body.touch-mode .hud-top-left {
-  top: calc(8px + env(safe-area-inset-top, 0px));
-  left: calc(12px + env(safe-area-inset-left, 0px));
+  top: calc(5px + env(safe-area-inset-top, 0px));
+  left: calc(10px + env(safe-area-inset-left, 0px));
 }
 
 body.touch-mode .hud-top-center {
-  top: calc(8px + env(safe-area-inset-top, 0px));
+  top: calc(5px + env(safe-area-inset-top, 0px));
 }
 
 body.touch-mode .hud-top-right {
-  top: calc(8px + env(safe-area-inset-top, 0px));
-  right: calc(12px + env(safe-area-inset-right, 0px));
+  top: calc(5px + env(safe-area-inset-top, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  gap: 6px;
 }
 
 body.touch-mode .level-panel {
-  padding: 6px 12px;
-  min-width: 180px;
+  padding: 4px 10px;
+  min-width: 145px;
+  border-left-width: 3px;
+}
+
+body.touch-mode .level-row {
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+body.touch-mode .badge-neon {
+  font-size: 9px;
+  padding: 2px 5px;
+}
+
+body.touch-mode .arena-name {
+  font-size: 10px;
+}
+
+body.touch-mode .label-muted {
+  font-size: 9px;
 }
 
 body.touch-mode .score-value {
-  font-size: 20px;
+  font-size: 16px;
 }
 
 body.touch-mode .timer-panel {
-  padding: 6px 14px;
-  min-width: 245px;
+  padding: 4px 10px;
+  min-width: 195px;
+  border-bottom-width: 3px;
+}
+
+body.touch-mode .timer-inner {
+  gap: 10px;
 }
 
 body.touch-mode .timer-clock {
-  font-size: 24px;
-  min-width: 54px;
+  font-size: 18px;
+  min-width: 40px;
 }
 
 body.touch-mode .threshold-wrap {
-  min-width: 155px;
+  min-width: 126px;
+}
+
+body.touch-mode .threshold-header {
+  margin-bottom: 3px;
+}
+
+body.touch-mode .threshold-nums {
+  font-size: 11px;
+}
+
+body.touch-mode .progress-track {
+  height: 8px;
 }
 
 body.touch-mode .combo-panel {
-  padding: 5px 10px;
+  padding: 4px 8px;
+  border-right-width: 3px;
 }
 
 body.touch-mode .combo-mult {
-  font-size: 18px;
+  font-size: 14px;
 }
 
-/* Mutăm sloturile de arme și muniția pe centru-jos între joystick-ul stâng și butoanele drepte! */
+body.touch-mode .combo-streak {
+  font-size: 9px;
+}
+
+body.touch-mode .hud-icon-btn {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  background: rgba(14, 20, 34, 0.58);
+  border-width: 2px;
+  box-shadow: 0 2px 0 rgba(9, 13, 22, 0.75);
+}
+
+body.touch-mode .touch-btn {
+  background: rgba(15, 23, 42, 0.46);
+  opacity: 0.86;
+}
+
+body.touch-mode .touch-btn.pressed {
+  opacity: 1;
+}
+
+body.touch-mode .touch-btn-fire-alt {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  width: 54px;
+  height: 54px;
+  background: rgba(255, 59, 92, 0.48);
+}
+
+body.touch-mode .touch-btn-fire {
+  width: 74px;
+  height: 74px;
+  background: rgba(255, 59, 92, 0.54);
+}
+
+body.touch-mode .touch-btn-ads {
+  width: 56px;
+  height: 56px;
+  bottom: 94px;
+}
+
+body.touch-mode .touch-btn-reload {
+  width: 50px;
+  height: 50px;
+  right: 88px;
+  bottom: 62px;
+}
+
+body.touch-mode .touch-btn-switch {
+  width: 50px;
+  height: 50px;
+  right: 92px;
+  bottom: 4px;
+}
+
+/* Bara de arme & muniție compactă, semi-transparentă, pe un singur rând jos-centru! */
 body.touch-mode .hud-bottom-left {
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   align-items: center;
-  gap: 5px;
-  z-index: 20;
+  gap: 4px;
+  z-index: 25;
 }
 
 body.touch-mode .weapon-slots {
@@ -1948,18 +2062,21 @@ body.touch-mode .weapon-slots {
 }
 
 body.touch-mode .weapon-slot {
-  padding: 4px 7px;
-  gap: 5px;
+  padding: 3px 6px;
+  gap: 4px;
+  background: rgba(14, 20, 34, 0.56);
+  border-width: 2px;
+  box-shadow: 0 2px 0 rgba(9, 13, 22, 0.72);
 }
 
 body.touch-mode .weapon-slot .slot-key {
-  width: 18px;
-  height: 18px;
-  font-size: 10px;
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
 }
 
 body.touch-mode .slot-name {
-  font-size: 11px;
+  font-size: 10px;
 }
 
 body.touch-mode .slot-meta {
@@ -1967,13 +2084,27 @@ body.touch-mode .slot-meta {
 }
 
 body.touch-mode .ammo-panel {
-  min-width: 220px;
-  max-width: 300px;
-  padding: 6px 12px;
+  min-width: 178px;
+  max-width: 240px;
+  padding: 4px 10px;
+  border-left-width: 3px;
+}
+
+body.touch-mode .ammo-top {
+  margin-bottom: 3px;
+}
+
+body.touch-mode .ammo-weapon {
+  font-size: 9px;
 }
 
 body.touch-mode .ammo-count {
-  font-size: 16px;
+  font-size: 13px;
+}
+
+body.touch-mode .ammo-pips {
+  height: 7px;
+  gap: 3px;
 }
 
 body.touch-mode .skin-tag {
@@ -1984,27 +2115,292 @@ body.touch-mode .hud-bottom-center {
   display: none;
 }
 
-body.touch-phone .overlay-screen {
-  align-items: flex-start;
-  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+body.touch-mode .training-panel {
+  padding: 4px 8px;
+  max-width: 330px;
 }
 
-body.touch-phone .menu-container {
+body.touch-mode .training-badge {
+  font-size: 8.5px;
+}
+
+body.touch-mode .training-actions .mini-hud-btn {
+  font-size: 9px;
+  padding: 3px 6px;
+}
+
+/* ==========================================================================
+   MENIURI CU ~30% MAI MICI PENTRU VERSIUNEA ANDROID (TELEFON & TABLETĂ)
+   ========================================================================== */
+
+body.touch-mode .overlay-screen {
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  align-items: flex-start;
+}
+
+body.touch-mode .menu-container {
+  max-width: 680px;
+  gap: 9px;
+  margin: auto;
+}
+
+body.touch-mode .logo-tag {
+  font-size: 9px;
+  padding: 3px 10px;
+  margin-bottom: 5px;
+}
+
+body.touch-mode .game-logo {
+  font-size: clamp(26px, 4.4vw, 44px);
+  gap: 8px;
+}
+
+body.touch-mode .logo-rivals {
+  padding: 4px 14px 6px;
+  border-width: 3px;
+  box-shadow: 0 4px 0 var(--outline), 0 0 18px rgba(255, 159, 28, 0.45);
+}
+
+body.touch-mode .menu-cta-row,
+body.touch-mode .menu-meta-row {
+  gap: 8px;
+}
+
+body.touch-mode .btn-rivals {
+  font-size: 11px;
+  padding: 7px 14px;
+  border-width: 2.5px;
+  box-shadow: 0 4px 0 var(--outline);
+}
+
+body.touch-mode .btn-rivals.primary.xl {
+  font-size: 14px;
+  padding: 9px 24px;
+}
+
+body.touch-mode .btn-rivals.primary.lg {
+  font-size: 13px;
+  padding: 8px 20px;
+}
+
+body.touch-mode .highscore-pill {
+  padding: 4px 12px;
+  border-width: 2px;
+  box-shadow: 0 3px 0 var(--outline);
+}
+
+body.touch-mode .hs-label {
+  font-size: 8px;
+}
+
+body.touch-mode .hs-value {
+  font-size: 15px;
+}
+
+body.touch-mode .hs-value.sm {
+  font-size: 12px;
+}
+
+body.touch-mode .menu-info-grid {
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
-body.touch-phone .game-logo {
-  font-size: 38px;
+body.touch-mode .info-card {
+  padding: 10px 12px;
+  border-width: 2px;
+  border-top-width: 3px;
 }
 
-body.touch-phone .btn-rivals {
-  font-size: 13px;
-  padding: 9px 16px;
+body.touch-mode .card-title {
+  font-size: 11px;
+  margin-bottom: 7px;
 }
 
-body.touch-phone .btn-rivals.primary.xl {
+body.touch-mode .controls-list {
+  gap: 4px;
+  font-size: 10px;
+}
+
+body.touch-mode .controls-list li {
+  padding: 3px 6px;
+}
+
+body.touch-mode kbd {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-width: 1.5px;
+}
+
+body.touch-mode .tip-strip {
+  margin-top: 6px;
+  padding: 5px 7px;
+  font-size: 9.5px;
+}
+
+body.touch-mode .targets-legend {
+  gap: 4px;
+}
+
+body.touch-mode .legend-item {
+  padding: 4px 7px;
+  gap: 7px;
+}
+
+body.touch-mode .legend-swatch {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+body.touch-mode .legend-text strong {
+  font-size: 10px;
+}
+
+body.touch-mode .legend-text small {
+  font-size: 8.5px;
+}
+
+body.touch-mode .legend-pts {
+  font-size: 10px;
+}
+
+/* Modale (Pauză, Skin-uri, Setări Touch, Nivel Complet, Game Over, Victorie) -30% pe Android */
+body.touch-mode .modal-card {
+  max-width: 410px;
+  padding: 16px 18px;
+  border-width: 3px;
+  border-top-width: 4px;
+  margin: auto;
+}
+
+body.touch-mode .modal-card.compact {
+  max-width: 290px;
+}
+
+body.touch-mode .modal-card.skins-modal {
+  max-width: 520px;
+}
+
+body.touch-mode .modal-card.victory {
+  max-width: 500px;
+}
+
+body.touch-mode .modal-card.touch-settings-modal {
+  max-width: 390px;
+}
+
+body.touch-mode .modal-badge {
+  font-size: 9px;
+  padding: 2px 10px;
+  margin-bottom: 6px;
+}
+
+body.touch-mode .modal-title {
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+
+body.touch-mode .modal-desc {
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+body.touch-mode .stats-grid {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+body.touch-mode .stat-box {
+  padding: 6px 8px;
+}
+
+body.touch-mode .stat-label {
+  font-size: 8px;
+}
+
+body.touch-mode .stat-val {
   font-size: 16px;
-  padding: 11px 24px;
+}
+
+body.touch-mode .total-banner {
+  padding: 8px 12px;
+  font-size: 10px;
+  margin-bottom: 10px;
+}
+
+body.touch-mode .total-banner strong {
+  font-size: 18px;
+}
+
+body.touch-mode .skins-grid {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+body.touch-mode .skin-card {
+  padding: 8px;
+  gap: 4px;
+}
+
+body.touch-mode .skin-swatch-preview {
+  height: 28px;
+}
+
+body.touch-mode .skin-card-name {
+  font-size: 11px;
+}
+
+body.touch-mode .skin-card-desc {
+  font-size: 9px;
+  min-height: 20px;
+}
+
+body.touch-mode .skin-card-status {
+  font-size: 9px;
+  padding: 2px 7px;
+}
+
+body.touch-mode .touch-settings-list {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+body.touch-mode .ts-row {
+  padding: 7px 10px;
+  gap: 5px;
+}
+
+body.touch-mode .ts-label {
+  font-size: 9.5px;
+}
+
+body.touch-mode .ts-seg-btn {
+  font-size: 10px;
+  padding: 5px 7px;
+}
+
+body.touch-mode .ts-check-row {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+body.touch-mode .tutorial-overlay {
+  top: 56px;
+  width: min(410px, calc(100vw - 24px));
+}
+
+body.touch-mode .tutorial-card {
+  padding: 9px 11px;
+}
+
+body.touch-mode .tut-title {
+  font-size: 13px;
+}
+
+body.touch-mode .tut-text {
+  font-size: 10.5px;
+  margin-bottom: 7px;
 }
 
 /* Modal Setări Touch / Android */
