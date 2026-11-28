@@ -1,0 +1,2108 @@
+/* ==========================================================================
+   DRAGOS RIVALS — Stil vizual inspirat din Roblox Rivals (Esports Geometric)
+   ========================================================================== */
+
+:root {
+  --cyan: #00D2FF;
+  --orange: #FF9F1C;
+  --red: #FF3B5C;
+  --green: #2EE59D;
+  --gold: #FFD700;
+  --slate-dark: rgba(20, 25, 38, 0.88);
+  --slate-solid: #141926;
+  --outline: #090D16;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --font-main: "Segoe UI", "Trebuchet MS", "Arial Black", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #090D16;
+  color: var(--text);
+  font-family: var(--font-main);
+}
+
+#gameCanvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* Elemente vizibile DOAR în modul Android / Touch (ascunse 100% pe PC) */
+.touch-only {
+  display: none !important;
+}
+
+body.touch-mode .touch-only {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+body.playing-cursor #gameCanvas {
+  cursor: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   PANOURI HUD ROBLOX RIVALS (ÎNCLINATE / SKEWED + BORDURI LUMINOASE)
+   ========================================================================== */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  padding: 14px 18px;
+}
+
+.rivals-panel {
+  background: var(--slate-dark);
+  border: 3px solid var(--outline);
+  box-shadow:
+    0 5px 0 var(--outline),
+    0 0 18px rgba(0, 210, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
+}
+
+.rivals-panel.skewed {
+  transform: skewX(-10deg);
+}
+
+.rivals-panel .unskew {
+  transform: skewX(10deg);
+}
+
+/* Sus-Stânga */
+.hud-top-left {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+}
+
+.level-panel {
+  padding: 10px 18px;
+  border-left: 5px solid var(--cyan);
+  min-width: 245px;
+}
+
+.level-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.badge-neon {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 2px solid var(--outline);
+  text-transform: uppercase;
+}
+
+.badge-neon.cyan {
+  background: var(--cyan);
+  color: #090D16;
+}
+
+.arena-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #E2E8F0;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.total-score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.label-muted {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.score-value {
+  font-size: 28px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2px 0 var(--outline), 0 0 12px rgba(0, 210, 255, 0.45);
+  display: inline-block;
+  transition: transform 0.12s ease;
+}
+
+.score-pulse {
+  animation: scorePop 0.24s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes scorePop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.26); color: var(--gold); }
+  100% { transform: scale(1); }
+}
+
+/* Sus-Centru: Timer + Prag Minim */
+.hud-top-center {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.timer-panel {
+  padding: 9px 20px;
+  border-bottom: 4px solid var(--orange);
+  min-width: 340px;
+}
+
+.timer-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.timer-clock {
+  font-size: 32px;
+  font-weight: 900;
+  min-width: 76px;
+  text-align: center;
+  color: #FFFFFF;
+  text-shadow: 0 3px 0 var(--outline);
+  letter-spacing: 0.02em;
+}
+
+.timer-clock.timer-danger {
+  color: var(--red);
+  text-shadow: 0 0 16px rgba(255, 59, 92, 0.85), 0 3px 0 var(--outline);
+  animation: timerPulse 0.6s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.14); }
+}
+
+.threshold-wrap {
+  flex: 1;
+  min-width: 210px;
+}
+
+.threshold-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.threshold-nums {
+  font-size: 14px;
+  font-weight: 900;
+  color: #FFFFFF;
+  display: inline-block;
+}
+
+.badge-reached {
+  font-size: 10px;
+  font-weight: 900;
+  background: var(--green);
+  color: #090D16;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1.5px solid var(--outline);
+  letter-spacing: 0.06em;
+  animation: badgePop 0.3s ease;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: rgba(9, 13, 22, 0.9);
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), #38BDF8);
+  transition: width 0.2s ease, background 0.25s ease;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.65);
+}
+
+.progress-fill.reached {
+  background: linear-gradient(90deg, #10B981, var(--green));
+  box-shadow: 0 0 14px rgba(46, 229, 157, 0.85);
+}
+
+/* Sus-Dreapta: Combo + Butoane Mute / Pauză */
+.hud-top-right {
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.combo-panel {
+  padding: 8px 16px;
+  border-right: 5px solid var(--muted);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.combo-panel.hot {
+  border-right-color: var(--cyan);
+  box-shadow: 0 5px 0 var(--outline), 0 0 20px rgba(0, 210, 255, 0.45);
+}
+
+.combo-panel.fire {
+  border-right-color: var(--orange);
+  box-shadow: 0 5px 0 var(--outline), 0 0 22px rgba(255, 159, 28, 0.55);
+}
+
+.combo-panel.max {
+  border-right-color: var(--red);
+  box-shadow: 0 5px 0 var(--outline), 0 0 26px rgba(255, 59, 92, 0.65);
+}
+
+.combo-inner {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.combo-mult {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--muted);
+  text-shadow: 0 2px 0 var(--outline);
+}
+
+.combo-streak {
+  font-size: 11px;
+  font-weight: 800;
+  color: #CBD5E1;
+}
+
+.hud-icon-btn {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 3px solid var(--outline);
+  background: var(--slate-dark);
+  color: #FFFFFF;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--outline);
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.hud-icon-btn:hover {
+  border-color: var(--cyan);
+  background: #1E293B;
+  transform: translateY(-2px);
+}
+
+.hud-icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--outline);
+}
+
+/* Jos-Stânga: Sloturi Arme + Muniție */
+.hud-bottom-left {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weapon-slots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.weapon-slot {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  background: rgba(20, 25, 38, 0.86);
+  border: 3px solid var(--outline);
+  border-radius: 6px;
+  transform: skewX(-10deg);
+  color: var(--muted);
+  box-shadow: 0 4px 0 var(--outline);
+  transition: all 0.14s ease;
+}
+
+.weapon-slot > * {
+  transform: skewX(10deg);
+}
+
+.weapon-slot .slot-key {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: #0F172A;
+  border: 2px solid #334155;
+  font-size: 12px;
+  font-weight: 900;
+  color: #CBD5E1;
+}
+
+.slot-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.slot-name {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.slot-meta {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.weapon-slot.active[data-weapon="pistol"] {
+  border-color: var(--cyan);
+  color: #FFFFFF;
+  background: rgba(0, 210, 255, 0.16);
+  box-shadow: 0 4px 0 var(--outline), 0 0 18px rgba(0, 210, 255, 0.45);
+}
+
+.weapon-slot.active[data-weapon="pistol"] .slot-key {
+  background: var(--cyan);
+  border-color: var(--outline);
+  color: #090D16;
+}
+
+.weapon-slot.active[data-weapon="sniper"] {
+  border-color: var(--orange);
+  color: #FFFFFF;
+  background: rgba(255, 159, 28, 0.18);
+  box-shadow: 0 4px 0 var(--outline), 0 0 18px rgba(255, 159, 28, 0.45);
+}
+
+.weapon-slot.active[data-weapon="sniper"] .slot-key {
+  background: var(--orange);
+  border-color: var(--outline);
+  color: #090D16;
+}
+
+.weapon-slot.active[data-weapon="mp5"] {
+  border-color: var(--green);
+  color: #FFFFFF;
+  background: rgba(46, 229, 157, 0.16);
+  box-shadow: 0 4px 0 var(--outline), 0 0 18px rgba(46, 229, 157, 0.45);
+}
+
+.weapon-slot.active[data-weapon="mp5"] .slot-key {
+  background: var(--green);
+  border-color: var(--outline);
+  color: #090D16;
+}
+
+.weapon-slot.active[data-weapon="minigun"] {
+  border-color: var(--red);
+  color: #FFFFFF;
+  background: rgba(255, 59, 92, 0.18);
+  box-shadow: 0 4px 0 var(--outline), 0 0 18px rgba(255, 59, 92, 0.45);
+}
+
+.weapon-slot.active[data-weapon="minigun"] .slot-key {
+  background: var(--red);
+  border-color: var(--outline);
+  color: #FFFFFF;
+}
+
+.weapon-slot.active[data-weapon="rocket"] {
+  border-color: var(--gold);
+  color: #FFFFFF;
+  background: rgba(250, 204, 21, 0.18);
+  box-shadow: 0 4px 0 var(--outline), 0 0 18px rgba(250, 204, 21, 0.5);
+}
+
+.weapon-slot.active[data-weapon="rocket"] .slot-key {
+  background: var(--gold);
+  border-color: var(--outline);
+  color: #090D16;
+}
+
+.ammo-panel {
+  padding: 10px 16px;
+  min-width: 300px;
+  max-width: 390px;
+  border-left: 5px solid var(--cyan);
+}
+
+.ammo-panel.sniper-mode  { border-left-color: var(--orange); }
+.ammo-panel.mp5-mode     { border-left-color: var(--green); }
+.ammo-panel.minigun-mode { border-left-color: var(--red); }
+.ammo-panel.rocket-mode  { border-left-color: var(--gold); }
+
+.ammo-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.ammo-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ammo-weapon {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.ammo-panel.sniper-mode .ammo-weapon  { color: var(--orange); }
+.ammo-panel.mp5-mode .ammo-weapon     { color: var(--green); }
+.ammo-panel.minigun-mode .ammo-weapon { color: var(--red); }
+.ammo-panel.rocket-mode .ammo-weapon  { color: var(--gold); }
+
+.skin-tag {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #E2E8F0;
+  letter-spacing: 0.06em;
+}
+
+.ammo-count {
+  font-size: 22px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2px 0 var(--outline);
+}
+
+.ammo-count.empty {
+  color: var(--red);
+}
+
+.ammo-pips {
+  display: flex;
+  gap: 4px;
+  height: 10px;
+}
+
+.ammo-pip {
+  flex: 1;
+  background: var(--cyan);
+  border: 1.5px solid var(--outline);
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(0, 210, 255, 0.5);
+  transition: opacity 0.1s ease, transform 0.1s ease;
+}
+
+.ammo-panel.sniper-mode .ammo-pip  { background: var(--orange); box-shadow: 0 0 6px rgba(255, 159, 28, 0.55); }
+.ammo-panel.mp5-mode .ammo-pip     { background: var(--green); box-shadow: 0 0 6px rgba(46, 229, 157, 0.55); }
+.ammo-panel.minigun-mode .ammo-pip { background: var(--red); box-shadow: 0 0 6px rgba(255, 59, 92, 0.55); }
+.ammo-panel.rocket-mode .ammo-pip  { background: var(--gold); box-shadow: 0 0 6px rgba(250, 204, 21, 0.65); }
+
+.ammo-pip.spent {
+  background: rgba(148, 163, 184, 0.18);
+  box-shadow: none;
+  transform: scaleY(0.65);
+}
+
+.reload-bar-wrap {
+  position: relative;
+  margin-top: 8px;
+  height: 18px;
+  background: #090D16;
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.reload-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--green));
+}
+
+.reload-bar-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px #000;
+}
+
+.reload-prompt {
+  margin-top: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(255, 59, 92, 0.22);
+  border: 2px solid var(--red);
+  color: #FFF;
+  font-size: 11px;
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 0.06em;
+  animation: promptBlink 0.7s ease-in-out infinite;
+}
+
+@keyframes promptBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+/* Mini-bară panoramică jos-centru */
+.hud-bottom-center {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.radar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(14, 19, 32, 0.8);
+  border: 2.5px solid var(--outline);
+  border-radius: 999px;
+}
+
+.radar-hint {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.radar-track {
+  position: relative;
+  width: 170px;
+  height: 12px;
+  background: #090D16;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid #334155;
+}
+
+.radar-viewport {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45.45%; /* 1 / 2.2 */
+  background: rgba(0, 210, 255, 0.28);
+  border-left: 2px solid var(--cyan);
+  border-right: 2px solid var(--cyan);
+}
+
+.radar-dots {
+  position: absolute;
+  inset: 0;
+}
+
+.radar-dot {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #FF3B5C;
+}
+
+.radar-dot.golden {
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}
+
+.radar-dot.shield {
+  background: #38BDF8;
+}
+
+.radar-dot.micro {
+  width: 6px;
+  height: 6px;
+  background: #F43F5E;
+  box-shadow: 0 0 6px #FDE047;
+}
+
+.radar-dot.air {
+  width: 8px;
+  height: 8px;
+  background: #FF3B5C;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 0 8px #FF3B5C;
+}
+
+.radar-dot.boss {
+  width: 10px;
+  height: 10px;
+  background: #FFD700;
+  border: 2px solid #FF3B5C;
+  box-shadow: 0 0 10px #FF3B5C;
+}
+
+.radar-dot.tank {
+  width: 7px;
+  height: 7px;
+  background: #65A30D;
+  border: 1px solid #00D2FF;
+}
+
+/* ==========================================================================
+   MOD ANTRENAMENT, TUTORIAL INTERACTIV & SKIN-URI ARME
+   ========================================================================== */
+
+.training-panel {
+  padding: 6px 12px;
+  border-bottom: 4px solid var(--green);
+  max-width: 390px;
+}
+
+.training-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.training-badge {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.training-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.training-actions .mini-hud-btn {
+  font-size: 10px;
+  padding: 4px 8px;
+}
+
+.mini-hud-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 5px 11px;
+  border-radius: 5px;
+  border: 2px solid var(--outline);
+  background: #1E293B;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 var(--outline);
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.mini-hud-btn:hover {
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+}
+
+.mini-hud-btn.primary { background: var(--green); color: #061412; }
+.mini-hud-btn.air     { background: var(--orange); color: #090D16; }
+.mini-hud-btn.gold    { background: var(--gold); color: #090D16; }
+.mini-hud-btn.danger  { background: var(--red); color: #FFFFFF; }
+
+/* Tutorial Overlay (non-blocking ca să poți trage în arenă!) */
+.tutorial-overlay {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: none;
+  width: min(560px, calc(100vw - 32px));
+}
+
+.tutorial-card {
+  pointer-events: auto;
+  background: rgba(14, 20, 34, 0.94);
+  border: 3px solid var(--cyan);
+  border-radius: 10px;
+  padding: 13px 16px;
+  box-shadow: 0 7px 0 var(--outline), 0 0 28px rgba(0, 210, 255, 0.35);
+}
+
+.tut-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tut-objective {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 159, 28, 0.18);
+  border: 1.5px solid var(--orange);
+  color: var(--orange);
+}
+
+.tut-objective.done {
+  background: rgba(46, 229, 157, 0.22);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.tut-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #FFFFFF;
+  margin-bottom: 5px;
+}
+
+.tut-text {
+  font-size: 13px;
+  color: #CBD5E1;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.tut-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Highlight pulse pe elementele HUD explicate în Tutorial */
+.tut-highlight {
+  outline: 3px solid var(--gold) !important;
+  outline-offset: 4px;
+  border-radius: 8px;
+  box-shadow: 0 0 26px rgba(255, 215, 0, 0.75) !important;
+}
+
+/* Butoane noi în Meniu Principal */
+.menu-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.highscore-pill.cyan-border {
+  border-bottom-color: var(--cyan);
+}
+
+.hs-value.sm {
+  font-size: 17px;
+}
+
+.btn-rivals.training-cta {
+  background: linear-gradient(180deg, #38BDF8, #0284C7);
+  color: #061320;
+}
+
+.btn-rivals.tutorial-cta {
+  background: linear-gradient(180deg, #C084FC, #7E22CE);
+  color: #FFFFFF;
+}
+
+.btn-rivals.skins-cta {
+  background: linear-gradient(180deg, #FDE047, #EA580C);
+  color: #090D16;
+}
+
+.legend-item.military-air {
+  border-left-color: #F472B6;
+  background: rgba(244, 114, 182, 0.12);
+}
+
+.swatch-air {
+  background: linear-gradient(135deg, #475569, #FF3B5C);
+  color: #FFFFFF;
+}
+
+.swatch-tank {
+  background: linear-gradient(135deg, #4D7C0F, #00D2FF);
+  color: #FFFFFF;
+}
+
+.legend-item.boss-item {
+  border-left-color: var(--gold);
+  background: rgba(255, 59, 92, 0.16);
+}
+
+.swatch-boss {
+  background: linear-gradient(135deg, #991B1B, #FACC15);
+  color: #FFFFFF;
+}
+
+/* Modal Skin-uri Arme */
+.modal-card.skins-modal {
+  max-width: 720px;
+  border-top-color: var(--gold);
+}
+
+.skins-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.skin-card {
+  background: rgba(9, 13, 22, 0.82);
+  border: 3px solid #1E293B;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.skin-card.unlocked {
+  cursor: pointer;
+  border-color: #334155;
+}
+
+.skin-card.unlocked:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+}
+
+.skin-card.equipped {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+}
+
+.skin-card.locked {
+  opacity: 0.62;
+}
+
+.skin-swatch-preview {
+  width: 100%;
+  height: 44px;
+  border-radius: 6px;
+  border: 2.5px solid var(--outline);
+}
+
+.skin-card-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.skin-card-desc {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 28px;
+}
+
+.skin-card-status {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 2px solid var(--outline);
+  text-transform: uppercase;
+}
+
+.skin-card-status.equipped { background: var(--gold); color: #090D16; }
+.skin-card-status.equip    { background: var(--cyan); color: #090D16; }
+.skin-card-status.locked   { background: #1E293B; color: #94A3B8; }
+
+/* Banner deblocare Skin la Nivel Complet / Victorie */
+.skin-unlock-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(255, 159, 28, 0.18));
+  border: 2.5px solid var(--gold);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.skin-unlock-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #FEF08A;
+}
+
+.skin-unlock-text strong {
+  color: var(--gold);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .skins-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================================================
+   OVERLAY-URI & ECRANE (MENIU, PAUZĂ, NIVEL COMPLET, GAME OVER, VICTORIE)
+   ========================================================================== */
+
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(10, 15, 28, 0.82), rgba(5, 8, 16, 0.94));
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+}
+
+.overlay-screen .menu-container,
+.overlay-screen .modal-card {
+  animation: modalPop 0.18s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+
+@keyframes modalPop {
+  from { transform: scale(0.96); }
+  to   { transform: scale(1); }
+}
+
+.menu-container {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.logo-block {
+  text-align: center;
+}
+
+.logo-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  background: rgba(20, 25, 38, 0.92);
+  border: 2.5px solid var(--outline);
+  padding: 5px 16px;
+  border-radius: 4px;
+  transform: skewX(-12deg);
+  margin-bottom: 10px;
+  box-shadow: 0 4px 0 var(--outline);
+}
+
+.game-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: clamp(42px, 6.2vw, 72px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.logo-dragos {
+  color: #FFFFFF;
+  text-shadow:
+    0 5px 0 var(--outline),
+    0 0 26px rgba(0, 210, 255, 0.55);
+  -webkit-text-stroke: 2.5px var(--outline);
+}
+
+.logo-rivals {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--orange), var(--red));
+  color: #FFFFFF;
+  padding: 6px 22px 10px;
+  border: 4px solid var(--outline);
+  border-radius: 10px;
+  transform: skewX(-10deg);
+  box-shadow: 0 7px 0 var(--outline), 0 0 28px rgba(255, 159, 28, 0.5);
+  text-shadow: 0 4px 0 var(--outline);
+}
+
+.menu-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.highscore-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 20px;
+  background: var(--slate-dark);
+  border: 3px solid var(--outline);
+  border-bottom: 4px solid var(--gold);
+  border-radius: 8px;
+  transform: skewX(-10deg);
+  box-shadow: 0 5px 0 var(--outline);
+}
+
+.highscore-pill > * {
+  transform: skewX(10deg);
+}
+
+.hs-label {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.hs-value {
+  font-size: 24px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+/* Butoane stil Roblox Rivals */
+.btn-rivals {
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 13px 28px;
+  border-radius: 8px;
+  border: 3.5px solid var(--outline);
+  transform: skewX(-10deg);
+  box-shadow: 0 6px 0 var(--outline);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+
+.btn-rivals:hover {
+  filter: brightness(1.12);
+  transform: skewX(-10deg) translateY(-2px);
+  box-shadow: 0 8px 0 var(--outline);
+}
+
+.btn-rivals:active {
+  transform: skewX(-10deg) translateY(3px);
+  box-shadow: 0 2px 0 var(--outline);
+}
+
+.btn-rivals.primary {
+  background: linear-gradient(180deg, #34F5B2, #10B981);
+  color: #061412;
+  box-shadow: 0 6px 0 var(--outline), 0 0 22px rgba(46, 229, 157, 0.45);
+}
+
+.btn-rivals.primary.xl {
+  font-size: 22px;
+  padding: 15px 46px;
+}
+
+.btn-rivals.primary.lg {
+  font-size: 18px;
+  padding: 14px 36px;
+}
+
+.btn-rivals.secondary {
+  background: linear-gradient(180deg, #1E293B, #0F172A);
+  color: #FFFFFF;
+  border-color: var(--outline);
+}
+
+.btn-rivals.ghost {
+  background: rgba(20, 25, 38, 0.85);
+  color: #CBD5E1;
+}
+
+/* Grid info Meniu Principal */
+.menu-info-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 16px;
+}
+
+.info-card {
+  background: rgba(18, 24, 38, 0.96);
+  border: 3px solid var(--outline);
+  border-top: 4px solid var(--cyan);
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 0 var(--outline);
+}
+
+.info-card:last-child {
+  border-top-color: var(--orange);
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.controls-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.controls-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  background: rgba(9, 13, 22, 0.5);
+  border-radius: 5px;
+}
+
+.controls-list li span:last-child {
+  color: #CBD5E1;
+  font-weight: 600;
+  text-align: right;
+}
+
+kbd {
+  display: inline-block;
+  font-family: var(--font-main);
+  font-size: 11px;
+  font-weight: 900;
+  color: #090D16;
+  background: #E2E8F0;
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+  padding: 2px 6px;
+  box-shadow: 0 2px 0 var(--outline);
+}
+
+.tip-strip {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(0, 210, 255, 0.1);
+  border: 1.5px solid rgba(0, 210, 255, 0.35);
+  border-radius: 6px;
+  font-size: 12px;
+  color: #E2E8F0;
+  line-height: 1.4;
+}
+
+.targets-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(9, 13, 22, 0.55);
+  border-radius: 6px;
+  border-left: 3px solid transparent;
+}
+
+.legend-item.sniper-priority {
+  border-left-color: var(--orange);
+  background: rgba(255, 159, 28, 0.11);
+}
+
+.legend-item.penalty {
+  border-left-color: var(--red);
+  background: rgba(255, 59, 92, 0.1);
+}
+
+.legend-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 2.5px solid var(--outline);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.swatch-dummy      { background: linear-gradient(135deg, #FF5E3A, #2EE59D); }
+.swatch-micro-peek { background: #F43F5E; color: #FFFFFF; }
+.swatch-micro-orb  { background: #E11D48; color: #FDE047; }
+.swatch-golden     { background: var(--gold); color: #090D16; }
+.swatch-shield     { background: #38BDF8; color: #EF4444; }
+
+.legend-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.legend-text strong {
+  font-size: 13px;
+  color: #FFFFFF;
+}
+
+.legend-text small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.legend-pts {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.legend-pts.cyan    { color: var(--cyan); }
+.legend-pts.orange  { color: var(--orange); }
+.legend-pts.magenta { color: #F472B6; }
+.legend-pts.green   { color: var(--green); }
+.legend-pts.gold    { color: var(--gold); }
+.legend-pts.red     { color: var(--red); }
+
+/* ==========================================================================
+   MODALE (PAUZĂ, NIVEL COMPLET, GAME OVER, VICTORIE)
+   ========================================================================== */
+
+.modal-card {
+  width: 100%;
+  max-width: 580px;
+  background: var(--slate-solid);
+  border: 4px solid var(--outline);
+  border-top: 6px solid var(--cyan);
+  border-radius: 14px;
+  padding: 26px 28px;
+  text-align: center;
+  box-shadow: 0 12px 0 var(--outline), 0 20px 55px rgba(0, 0, 0, 0.65);
+}
+
+.modal-card.compact {
+  max-width: 400px;
+}
+
+.modal-card.danger {
+  border-top-color: var(--red);
+}
+
+.modal-card.victory {
+  max-width: 680px;
+  border-top-color: var(--gold);
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 4px 14px;
+  border-radius: 4px;
+  border: 2px solid var(--outline);
+  transform: skewX(-10deg);
+  margin-bottom: 10px;
+}
+
+.modal-badge.cyan  { background: var(--cyan); color: #090D16; }
+.modal-badge.green { background: var(--green); color: #090D16; }
+.modal-badge.red   { background: var(--red); color: #FFFFFF; }
+.modal-badge.gold  { background: var(--gold); color: #090D16; }
+
+.modal-title {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  text-shadow: 0 3px 0 var(--outline);
+}
+
+.green-text  { color: var(--green) !important; }
+.cyan-text   { color: var(--cyan) !important; }
+.orange-text { color: var(--orange) !important; }
+.red-text    { color: var(--red) !important; }
+.gold-text   { color: var(--gold) !important; }
+
+.modal-desc {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+
+.reason-banner {
+  background: rgba(255, 59, 92, 0.15);
+  border: 2px solid var(--red);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0 18px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #FFE4E6;
+}
+
+.record-pill {
+  display: inline-block;
+  background: rgba(255, 215, 0, 0.18);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 13px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: rgba(9, 13, 22, 0.72);
+  border: 2px solid #1E293B;
+  border-radius: 8px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.stat-val {
+  font-size: 24px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.total-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: linear-gradient(90deg, rgba(0, 210, 255, 0.16), rgba(46, 229, 157, 0.14));
+  border: 2.5px solid var(--cyan);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.total-banner strong {
+  font-size: 26px;
+  color: #FFFFFF;
+}
+
+.next-level-preview {
+  font-size: 13px;
+  color: #CBD5E1;
+  margin-bottom: 18px;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.modal-actions.vertical {
+  flex-direction: column;
+}
+
+.modal-actions.vertical .btn-rivals {
+  width: 100%;
+}
+
+/* Tabel sumar Victorie (scrollabil pentru toate cele 10 nivele) */
+.summary-table-wrap {
+  margin-bottom: 18px;
+  border: 2px solid #1E293B;
+  border-radius: 8px;
+  overflow-y: auto;
+  max-height: 215px;
+  background: rgba(9, 13, 22, 0.7);
+}
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.summary-table th,
+.summary-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.summary-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: rgba(30, 41, 59, 0.6);
+}
+
+.summary-table td:nth-child(3) {
+  font-weight: 900;
+  color: var(--green);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .menu-info-grid {
+    grid-template-columns: 1fr;
+  }
+  .timer-panel {
+    min-width: 260px;
+  }
+  .hud-bottom-center {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   MOD ANDROID / TOUCH — CONTROALE MULTI-TOUCH, SAFE AREAS, PORTRAIT & HUD MOBIL
+   (Toate regulile sunt izolate sub body.touch-mode; PC rămâne 100% nemodificat)
+   ========================================================================== */
+
+.portrait-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 9, 18, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+.portrait-card {
+  max-width: 420px;
+  text-align: center;
+  background: var(--slate-solid);
+  border: 4px solid var(--outline);
+  border-top: 6px solid var(--cyan);
+  border-radius: 14px;
+  padding: 28px 24px;
+  box-shadow: 0 10px 0 var(--outline);
+}
+
+.portrait-phone-icon {
+  font-size: 54px;
+  margin-bottom: 12px;
+  display: inline-block;
+  animation: rotatePhoneHint 2.2s ease-in-out infinite;
+}
+
+@keyframes rotatePhoneHint {
+  0%, 15%   { transform: rotate(0deg); }
+  45%, 70%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+
+.portrait-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 8px 0;
+  color: #FFFFFF;
+}
+
+.portrait-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Strat controale multi-touch */
+.touch-controls-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  touch-action: none;
+}
+
+/* Zona stângă — Joystick analogic deplasare / panoramare */
+.touch-zone-left {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36vw;
+  height: 62vh;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-joy-base {
+  position: absolute;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.42);
+  border: 3px solid rgba(0, 210, 255, 0.5);
+  box-shadow: inset 0 0 16px rgba(0, 210, 255, 0.16);
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.touch-joy-base.active {
+  border-color: var(--cyan);
+  background: rgba(15, 23, 42, 0.58);
+  box-shadow: 0 0 22px rgba(0, 210, 255, 0.38);
+}
+
+.touch-joy-base.sprint {
+  border-color: var(--gold);
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.55);
+}
+
+.touch-joy-ring {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+.touch-joy-arrows {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.touch-joy-knob {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #38BDF8, #0284C7);
+  border: 3px solid var(--outline);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.touch-joy-base.sprint .touch-joy-knob {
+  background: radial-gradient(circle at 35% 35%, #FEF08A, #F59E0B);
+}
+
+/* Zona dreaptă — Control țintă / cameră cu feedback flotant */
+.touch-zone-right {
+  position: absolute;
+  right: 0;
+  top: 66px;
+  bottom: 0;
+  width: 64vw;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-aim-float {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  margin-top: -42px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  background: rgba(15, 23, 42, 0.24);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.touch-aim-knob {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(0, 210, 255, 0.65);
+  border: 2px solid #FFFFFF;
+}
+
+/* Butoane acțiune touch ergonomice semi-transparente */
+.touch-btn {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 3px solid rgba(9, 13, 22, 0.92);
+  background: rgba(20, 25, 38, 0.62);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.touch-btn.pressed {
+  transform: scale(0.92);
+  background: rgba(30, 41, 59, 0.88);
+}
+
+.tbtn-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tbtn-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Buton secundar FIRE în stânga-sus (pentru control comod cu ambele mâini) */
+.touch-btn-fire-alt {
+  position: absolute;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  top: calc(92px + env(safe-area-inset-top, 0px));
+  width: 64px;
+  height: 64px;
+  background: rgba(255, 59, 92, 0.56);
+  border-color: rgba(255, 59, 92, 0.95);
+}
+
+.touch-btn-fire-alt.pressed {
+  background: rgba(255, 59, 92, 0.88);
+  box-shadow: 0 0 20px rgba(255, 59, 92, 0.75);
+}
+
+/* Cluster dreapta-jos */
+.touch-action-cluster {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 196px;
+  height: 196px;
+  pointer-events: none;
+}
+
+.touch-btn-fire {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  width: 82px;
+  height: 82px;
+  background: rgba(255, 59, 92, 0.66);
+  border-color: #FF3B5C;
+  box-shadow: 0 0 18px rgba(255, 59, 92, 0.45);
+}
+
+.touch-btn-fire .tbtn-icon {
+  font-size: 26px;
+}
+
+.touch-btn-fire.pressed {
+  background: rgba(255, 59, 92, 0.94);
+  box-shadow: 0 0 26px rgba(255, 59, 92, 0.85);
+}
+
+.touch-btn-ads {
+  position: absolute;
+  right: 12px;
+  bottom: 106px;
+  width: 64px;
+  height: 64px;
+  border-color: rgba(255, 159, 28, 0.85);
+}
+
+.touch-btn-ads.active-toggle {
+  background: rgba(255, 159, 28, 0.82);
+  color: #090D16;
+  border-color: #FEF08A;
+  box-shadow: 0 0 22px rgba(255, 159, 28, 0.8);
+}
+
+.touch-btn-reload {
+  position: absolute;
+  right: 98px;
+  bottom: 70px;
+  width: 58px;
+  height: 58px;
+  border-color: rgba(0, 210, 255, 0.75);
+}
+
+.touch-btn-reload.needs-reload {
+  background: rgba(255, 59, 92, 0.75);
+  border-color: #FF3B5C;
+  animation: promptBlink 0.7s ease-in-out infinite;
+}
+
+.touch-btn-switch {
+  position: absolute;
+  right: 102px;
+  bottom: 4px;
+  width: 58px;
+  height: 58px;
+  border-color: rgba(46, 229, 157, 0.8);
+}
+
+/* Scalare diferențiată Telefon vs Tabletă */
+body.touch-tablet .touch-joy-base {
+  width: 136px;
+  height: 136px;
+}
+
+body.touch-tablet .touch-joy-knob {
+  width: 54px;
+  height: 54px;
+}
+
+body.touch-tablet .touch-btn-fire {
+  width: 92px;
+  height: 92px;
+}
+
+body.touch-tablet .touch-btn-ads {
+  width: 72px;
+  height: 72px;
+  bottom: 116px;
+}
+
+body.touch-tablet .touch-action-cluster {
+  width: 220px;
+  height: 220px;
+}
+
+/* ==========================================================================
+   ADAPTARE HUD ÎN MODUL ANDROID / TOUCH (ZERO SUPRAPUNERI + SAFE AREAS)
+   ========================================================================== */
+
+body.touch-mode .hud {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: calc(12px + env(safe-area-inset-left, 0px));
+  padding-right: calc(12px + env(safe-area-inset-right, 0px));
+}
+
+body.touch-mode .hud-top-left {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+}
+
+body.touch-mode .hud-top-center {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+}
+
+body.touch-mode .hud-top-right {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+}
+
+body.touch-mode .level-panel {
+  padding: 6px 12px;
+  min-width: 180px;
+}
+
+body.touch-mode .score-value {
+  font-size: 20px;
+}
+
+body.touch-mode .timer-panel {
+  padding: 6px 14px;
+  min-width: 245px;
+}
+
+body.touch-mode .timer-clock {
+  font-size: 24px;
+  min-width: 54px;
+}
+
+body.touch-mode .threshold-wrap {
+  min-width: 155px;
+}
+
+body.touch-mode .combo-panel {
+  padding: 5px 10px;
+}
+
+body.touch-mode .combo-mult {
+  font-size: 18px;
+}
+
+/* Mutăm sloturile de arme și muniția pe centru-jos între joystick-ul stâng și butoanele drepte! */
+body.touch-mode .hud-bottom-left {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  align-items: center;
+  gap: 5px;
+  z-index: 20;
+}
+
+body.touch-mode .weapon-slots {
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+
+body.touch-mode .weapon-slot {
+  padding: 4px 7px;
+  gap: 5px;
+}
+
+body.touch-mode .weapon-slot .slot-key {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+body.touch-mode .slot-name {
+  font-size: 11px;
+}
+
+body.touch-mode .slot-meta {
+  display: none;
+}
+
+body.touch-mode .ammo-panel {
+  min-width: 220px;
+  max-width: 300px;
+  padding: 6px 12px;
+}
+
+body.touch-mode .ammo-count {
+  font-size: 16px;
+}
+
+body.touch-mode .skin-tag {
+  display: none;
+}
+
+body.touch-mode .hud-bottom-center {
+  display: none;
+}
+
+body.touch-phone .overlay-screen {
+  align-items: flex-start;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+}
+
+body.touch-phone .menu-container {
+  gap: 10px;
+}
+
+body.touch-phone .game-logo {
+  font-size: 38px;
+}
+
+body.touch-phone .btn-rivals {
+  font-size: 13px;
+  padding: 9px 16px;
+}
+
+body.touch-phone .btn-rivals.primary.xl {
+  font-size: 16px;
+  padding: 11px 24px;
+}
+
+/* Modal Setări Touch / Android */
+.modal-card.touch-settings-modal {
+  max-width: 520px;
+  border-top-color: var(--cyan);
+}
+
+.touch-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+.ts-row {
+  background: rgba(9, 13, 22, 0.72);
+  border: 2px solid #1E293B;
+  border-radius: 8px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ts-label {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #E2E8F0;
+}
+
+.ts-val {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.ts-slider {
+  width: 100%;
+  accent-color: var(--cyan);
+  height: 8px;
+  cursor: pointer;
+}
+
+.ts-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ts-seg-group {
+  display: flex;
+  gap: 8px;
+}
+
+.ts-seg-btn {
+  flex: 1;
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 900;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 2px solid #334155;
+  background: #0F172A;
+  color: var(--muted);
+  transition: all 0.14s ease;
+}
+
+.ts-seg-btn.active {
+  background: var(--cyan);
+  color: #090D16;
+  border-color: var(--outline);
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.45);
+}
+
+.ts-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(9, 13, 22, 0.72);
+  border: 2px solid #1E293B;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #E2E8F0;
+  cursor: pointer;
+}
+
+.ts-check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--orange);
+}

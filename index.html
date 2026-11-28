@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090D16" />
+  <title>DRAGOS RIVALS — Web Arcade Shooter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Canvas panoramic full-viewport -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== HUD ÎN TIMPUL JOCULUI ==================== -->
+  <div id="hud" class="hud hidden">
+    <!-- Sus-Stânga: Nivel / Mod + Arenă + Scor Total -->
+    <div id="hudTopLeft" class="hud-top-left">
+      <div class="rivals-panel skewed level-panel">
+        <div class="unskew">
+          <div class="level-row">
+            <span id="hudLevelBadge" class="badge-neon cyan">NIVEL 1 / 10</span>
+            <span id="hudArenaName" class="arena-name">Training Yard</span>
+          </div>
+          <div class="total-score-row">
+            <span class="label-muted">SCOR TOTAL</span>
+            <span id="hudTotalScore" class="score-value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sus-Centru: Timer + Bară Prag Nivel (sau Bară Antrenament) -->
+    <div id="hudTopCenter" class="hud-top-center">
+      <div id="hudTimerPanel" class="rivals-panel skewed timer-panel">
+        <div class="unskew timer-inner">
+          <div id="hudTimer" class="timer-clock">60s</div>
+          <div class="threshold-wrap">
+            <div class="threshold-header">
+              <span class="label-muted">SCOR NIVEL</span>
+              <span id="hudThresholdText" class="threshold-nums">0 / 310 pct</span>
+              <span id="hudThresholdBadge" class="badge-reached hidden">PRAG ATINS ✓</span>
+            </div>
+            <div class="progress-track">
+              <div id="hudThresholdFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bară specială Mod Antrenament (fără limită timp & muniție) -->
+      <div id="hudTrainingBar" class="rivals-panel skewed training-panel hidden">
+        <div class="unskew training-inner">
+          <span class="training-badge">∞ ANTRENAMENT • TIMP &amp; MUNIȚIE NELIMITATE</span>
+          <div class="training-actions">
+            <button id="btnTrainArena" class="mini-hud-btn" type="button">🗺 ARENA</button>
+            <button id="btnTrainAir" class="mini-hud-btn air" type="button">✈ AVION</button>
+            <button id="btnTrainTank" class="mini-hud-btn" type="button">🛡 TANC</button>
+            <button id="btnTrainBoss" class="mini-hud-btn danger" type="button">☠ BOSS</button>
+            <button id="btnTrainSkins" class="mini-hud-btn gold" type="button">🎨 SKIN</button>
+            <button id="btnTrainExit" class="mini-hud-btn" type="button">⌂</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sus-Dreapta: Combo Badge + Mute + Pauză -->
+    <div id="hudTopRight" class="hud-top-right">
+      <div id="hudComboBox" class="rivals-panel skewed combo-panel">
+        <div class="unskew combo-inner">
+          <span class="label-muted">COMBO</span>
+          <span id="hudComboMult" class="combo-mult">x1.0</span>
+          <span id="hudComboStreak" class="combo-streak">0 HIT</span>
+        </div>
+      </div>
+
+      <button id="btnHudMute" class="hud-icon-btn" title="Sunet ON / OFF" type="button">🔊</button>
+      <button id="btnHudPause" class="hud-icon-btn" title="Pauză (P / ESC)" type="button">⏸</button>
+    </div>
+
+    <!-- Jos-Stânga: 4 Sloturi Arme + Panou Muniție & Skin -->
+    <div id="hudBottomLeft" class="hud-bottom-left">
+      <div class="weapon-slots">
+        <button id="slotPistol" class="weapon-slot active" data-weapon="pistol" type="button">
+          <span class="slot-key">1</span>
+          <div class="slot-info">
+            <span class="slot-name">PISTOL</span>
+            <span class="slot-meta">REFLEX 1.25x</span>
+          </div>
+        </button>
+
+        <button id="slotSniper" class="weapon-slot" data-weapon="sniper" type="button">
+          <span class="slot-key">2</span>
+          <div class="slot-info">
+            <span class="slot-name">SNIPER</span>
+            <span class="slot-meta">LUNETĂ 2.6x</span>
+          </div>
+        </button>
+
+        <button id="slotMp5" class="weapon-slot" data-weapon="mp5" type="button">
+          <span class="slot-key">3</span>
+          <div class="slot-info">
+            <span class="slot-name">MP5</span>
+            <span class="slot-meta">HOLO 1.55x • AUTO</span>
+          </div>
+        </button>
+
+        <button id="slotMinigun" class="weapon-slot" data-weapon="minigun" type="button">
+          <span class="slot-key">4</span>
+          <div class="slot-info">
+            <span class="slot-name">MINIGUN</span>
+            <span class="slot-meta">VIZOR 1.18x • AUTO</span>
+          </div>
+        </button>
+
+        <button id="slotRocket" class="weapon-slot" data-weapon="rocket" type="button">
+          <span class="slot-key">5</span>
+          <div class="slot-info">
+            <span class="slot-name">ROCKET</span>
+            <span class="slot-meta">4 RACHETE • HOMING</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="rivals-panel skewed ammo-panel">
+        <div class="unskew ammo-inner">
+          <div class="ammo-top">
+            <div class="ammo-title-group">
+              <span id="hudWeaponLabel" class="ammo-weapon">RIVALS TACTICAL</span>
+              <span id="hudSkinTag" class="skin-tag">TACTICAL CARBON</span>
+            </div>
+            <span id="hudAmmoCount" class="ammo-count">12 / 12</span>
+          </div>
+          <div id="hudAmmoPips" class="ammo-pips"></div>
+          <div id="hudReloadBarWrap" class="reload-bar-wrap hidden">
+            <div id="hudReloadBarFill" class="reload-bar-fill"></div>
+            <span class="reload-bar-text">REÎNCĂRCARE...</span>
+          </div>
+          <div id="hudReloadPrompt" class="reload-prompt hidden">
+            APASĂ <kbd>R</kbd> PENTRU REÎNCĂRCARE
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jos-Centru: Mini-bară panoramică 2.2x -->
+    <div id="hudBottomCenter" class="hud-bottom-center">
+      <div class="radar-wrap">
+        <span class="radar-hint">◀ A</span>
+        <div id="hudRadarTrack" class="radar-track">
+          <div id="hudRadarViewport" class="radar-viewport"></div>
+          <div id="hudRadarDots" class="radar-dots"></div>
+        </div>
+        <span class="radar-hint">D ▶</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTROALE MULTI-TOUCH (EXCLUSIV ANDROID / TOUCH) ==================== -->
+  <div id="touchControlsLayer" class="touch-controls-layer hidden" aria-hidden="true"></div>
+
+  <!-- ==================== FALLBACK PORTRAIT -> LANDSCAPE (EXCLUSIV ANDROID / TOUCH) ==================== -->
+  <div id="portraitOverlay" class="portrait-overlay hidden" role="dialog" aria-modal="true">
+    <div class="portrait-card">
+      <div class="portrait-phone-icon">📱</div>
+      <div class="modal-badge cyan">MOD LANDSCAPE NECESAR</div>
+      <h2 class="portrait-title">Rotește dispozitivul în modul Landscape pentru a juca</h2>
+      <p class="portrait-desc">Jocul este în pauză automată până când ecranul este rotit pe orizontală.</p>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY TUTORIAL INTERACTIV ==================== -->
+  <div id="tutorialOverlay" class="tutorial-overlay hidden">
+    <div class="tutorial-card">
+      <div class="tut-header">
+        <span id="tutStepBadge" class="badge-neon cyan">TUTORIAL • PASUL 1 / 7</span>
+        <span id="tutObjective" class="tut-objective">Citește și continuă</span>
+      </div>
+      <h3 id="tutTitle" class="tut-title">Bun venit în DRAGOS RIVALS!</h3>
+      <p id="tutText" class="tut-text"></p>
+      <div class="tut-actions">
+        <button id="btnTutPrev" class="mini-hud-btn" type="button">◀ ÎNAPOI</button>
+        <button id="btnTutNext" class="mini-hud-btn primary" type="button">PASUL URMĂTOR ▶</button>
+        <button id="btnTutExit" class="mini-hud-btn danger" type="button">✕ IEȘIRE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MENIU PRINCIPAL ==================== -->
+  <div id="screenMenu" class="overlay-screen">
+    <div class="menu-container">
+      <div class="logo-block">
+        <div class="logo-tag">10 NIVELE • 5 ARME 3D • MINI-BOSS • ANTRENAMENT &amp; TUTORIAL</div>
+        <h1 class="game-logo">
+          <span class="logo-dragos">DRAGOS</span>
+          <span class="logo-rivals">RIVALS</span>
+        </h1>
+      </div>
+
+      <div class="menu-cta-row">
+        <button id="btnPlay" class="btn-rivals primary xl" type="button">▶ CAMPANIE</button>
+        <button id="btnTraining" class="btn-rivals training-cta" type="button">🎯 ANTRENAMENT</button>
+        <button id="btnTutorial" class="btn-rivals tutorial-cta" type="button">📘 TUTORIAL</button>
+        <button id="btnSkins" class="btn-rivals skins-cta" type="button">🎨 SKIN-URI</button>
+      </div>
+
+      <div class="menu-meta-row">
+        <div class="highscore-pill">
+          <span class="hs-label">HIGH SCORE</span>
+          <span id="menuHighScore" class="hs-value">0</span>
+        </div>
+        <div class="highscore-pill cyan-border">
+          <span class="hs-label cyan-text">SKIN ACTIV</span>
+          <span id="menuActiveSkin" class="hs-value sm">Tactical Carbon</span>
+        </div>
+        <button id="btnMenuSound" class="btn-rivals secondary" type="button">🔊 SUNET: ON</button>
+        <button id="btnMenuTouchSettings" class="btn-rivals secondary touch-only" type="button">⚙ SETĂRI TOUCH</button>
+      </div>
+
+      <div class="menu-info-grid">
+        <!-- Cum se joacă -->
+        <div class="info-card">
+          <h2 class="card-title">CUM SE JOACĂ &amp; ARME</h2>
+          <ul class="controls-list">
+            <li><kbd>Click Stânga</kbd><span>Trage (ține apăsat pe <strong>MP5 / Minigun</strong>)</span></li>
+            <li><kbd>Click Dreapta</kbd> / <kbd>Shift</kbd><span>Optică 3D / Zoom realist pe <strong>toate armele</strong></span></li>
+            <li><kbd>1</kbd>–<kbd>5</kbd> / <kbd>Q</kbd> / <kbd>Scroll</kbd><span>Pistol • Sniper • MP5 • Minigun • <strong>Rocket (4x)</strong></span></li>
+            <li><kbd>R</kbd><span>Reîncărcare (sau automat la 0 gloanțe)</span></li>
+            <li><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> / <span>Mouse margine</span><span>Panoramare arenă 2.2x</span></li>
+          </ul>
+          <div class="tip-strip">
+            🚀 <strong>Slot 5 Rocket:</strong> 4 rachete ghidate automat spre avioane, elicoptere &amp; drone! &nbsp;|&nbsp; 🔓 <strong>Skin nou</strong> la fiecare 2 nivele!
+          </div>
+        </div>
+
+        <!-- Tipuri de ținte & punctaje -->
+        <div class="info-card">
+          <h2 class="card-title">ȚINTE, TANCURI, AERONAVE &amp; MINI-BOSS</h2>
+          <div class="targets-legend">
+            <div class="legend-item">
+              <span class="legend-swatch swatch-dummy"></span>
+              <div class="legend-text">
+                <strong>Dummies, Patrol, Drone &amp; Window Bots</strong>
+                <small>Inclusiv roboței la ferestrele clădirilor (+65)</small>
+              </div>
+              <span class="legend-pts cyan">+10..+90</span>
+            </div>
+
+            <div class="legend-item sniper-priority">
+              <span class="legend-swatch swatch-tank">🛡</span>
+              <div class="legend-text">
+                <strong>Mini-Tancuri (Roți / Șenile + Scut)</strong>
+                <small>Scut energetic + armură (sparge scutul!)</small>
+              </div>
+              <span class="legend-pts orange">+120</span>
+            </div>
+
+            <div class="legend-item military-air">
+              <span class="legend-swatch swatch-air">✈</span>
+              <div class="legend-text">
+                <strong>Dronă Război / Elicopter / F-16</strong>
+                <small>Ținte aeriene rare • 🚀 Rocket Lock-On automat!</small>
+              </div>
+              <span class="legend-pts magenta">+130..+250</span>
+            </div>
+
+            <div class="legend-item boss-item">
+              <span class="legend-swatch swatch-boss">☠</span>
+              <div class="legend-text">
+                <strong>MINI-BOSS (ultimele 10–15s din nivel)</strong>
+                <small>Nu dispare până nu e doborât! HP &amp; puncte cresc cu nivelul</small>
+              </div>
+              <span class="legend-pts gold">+260..+980</span>
+            </div>
+
+            <div class="legend-item penalty">
+              <span class="legend-swatch swatch-shield">✚</span>
+              <div class="legend-text">
+                <strong>Friendly Shield (-25) &amp; Elicopter Medical (-40)</strong>
+                <small>NO SHOOT! Rachetele ghidate îi evită automat</small>
+              </div>
+              <span class="legend-pts red">-25 / -40</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SKIN-URI ARME ==================== -->
+  <div id="screenSkins" class="overlay-screen hidden">
+    <div class="modal-card skins-modal">
+      <div class="modal-badge gold">PERSONALIZARE ARSENAL</div>
+      <h2 class="modal-title gold-text">🎨 SKIN-URI ARME</h2>
+      <p id="skinsProgressText" class="modal-desc">
+        Nivele completate: 0 / 10 — Un skin nou pentru toate armele se deblochează la fiecare 2 nivele!
+      </p>
+      <div id="skinsGrid" class="skins-grid"></div>
+      <div class="modal-actions">
+        <button id="btnSkinsClose" class="btn-rivals primary" type="button">✓ ÎNCHIDE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ECRAN PAUZĂ ==================== -->
+  <div id="screenPause" class="overlay-screen hidden">
+    <div class="modal-card compact">
+      <div class="modal-badge cyan">JOC ÎN PAUZĂ</div>
+      <h2 class="modal-title">PAUZĂ</h2>
+      <p class="modal-desc">Schimbă skin-ul, reîncarcă și revino în arenă!</p>
+      <div class="modal-actions vertical">
+        <button id="btnResume" class="btn-rivals primary" type="button">▶ REIA JOCUL</button>
+        <button id="btnPauseTouchSettings" class="btn-rivals secondary touch-only" type="button">⚙ SETĂRI TOUCH / ANDROID</button>
+        <button id="btnPauseSkins" class="btn-rivals skins-cta" type="button">🎨 SKIN-URI ARME</button>
+        <button id="btnPauseRestart" class="btn-rivals secondary" type="button">↻ REPORNEȘTE</button>
+        <button id="btnPauseMenu" class="btn-rivals ghost" type="button">⌂ MENIU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SETĂRI TOUCH / ANDROID ==================== -->
+  <div id="screenTouchSettings" class="overlay-screen hidden">
+    <div class="modal-card touch-settings-modal">
+      <div class="modal-badge cyan">EXCLUSIV ANDROID / TOUCH</div>
+      <h2 class="modal-title">⚙ SETĂRI TOUCH</h2>
+      <p class="modal-desc">Reglează sensibilitatea, Aim Assist și modul de tragere. Se salvează automat.</p>
+
+      <div class="touch-settings-list">
+        <!-- Sensibilitate Touch -->
+        <div class="ts-row">
+          <div class="ts-label-row">
+            <span class="ts-label">SENSIBILITATE TOUCH</span>
+            <strong id="tsSensValue" class="ts-val cyan-text">1.00x</strong>
+          </div>
+          <input id="tsSensSlider" class="ts-slider" type="range" min="0.4" max="2.0" step="0.05" value="1.0" />
+          <small class="ts-hint">În modul Lunetă/ADS sensibilitatea scade automat pentru precizie fină.</small>
+        </div>
+
+        <!-- Aim Assist -->
+        <div class="ts-row">
+          <span class="ts-label">AIM ASSIST (FRICȚIUNE + MAGNETISM FIN)</span>
+          <div id="tsAssistGroup" class="ts-seg-group">
+            <button class="ts-seg-btn" data-assist="off" type="button">Dezactivat</button>
+            <button class="ts-seg-btn" data-assist="light" type="button">Ușor</button>
+            <button class="ts-seg-btn active" data-assist="medium" type="button">Mediu</button>
+          </div>
+        </div>
+
+        <!-- Mod Tragere -->
+        <div class="ts-row">
+          <span class="ts-label">MOD TRAGERE</span>
+          <div id="tsFireModeGroup" class="ts-seg-group">
+            <button class="ts-seg-btn active" data-firemode="manual" type="button">Manual</button>
+            <button class="ts-seg-btn" data-firemode="autofire" type="button">Auto-Fire</button>
+          </div>
+          <small class="ts-hint">Chiar și cu Auto-Fire activ, butoanele manuale de FOC rămân prioritare.</small>
+        </div>
+
+        <!-- Opțiune Sniper Auto-Fire doar în ADS -->
+        <label class="ts-check-row">
+          <input id="tsSniperAdsOnly" type="checkbox" checked />
+          <span>Auto-Fire pe Sniper doar cu Luneta (ADS) activă</span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnTouchSettingsClose" class="btn-rivals primary" type="button">✓ SALVEAZĂ &amp; ÎNCHIDE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ECRAN NIVEL COMPLET ==================== -->
+  <div id="screenLevelComplete" class="overlay-screen hidden">
+    <div class="modal-card">
+      <div class="modal-badge green">PRAG ATINS ✓</div>
+      <h2 class="modal-title green-text">NIVEL COMPLET!</h2>
+      <p id="lcArenaSubtitle" class="modal-desc">Nivelul 1 — Training Yard</p>
+
+      <!-- Banner Skin Deblocat la fiecare 2 nivele -->
+      <div id="lcSkinUnlock" class="skin-unlock-banner hidden">
+        <div class="skin-unlock-text">
+          <strong>🔓 SKIN NOU DEBLOCAT PENTRU TOATE ARMELE!</strong>
+          <span id="lcSkinUnlockName">Arctic Frost</span>
+        </div>
+        <button id="btnEquipUnlockedSkin" class="mini-hud-btn gold" type="button">ECHIPEAZĂ</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">SCOR NIVEL</span>
+          <span id="lcLevelScore" class="stat-val green-text">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">PRAG MINIM</span>
+          <span id="lcTargetScore" class="stat-val">310</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ACURATEȚE</span>
+          <span id="lcAccuracy" class="stat-val cyan-text">0%</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">HEADSHOTS / CRITS</span>
+          <span id="lcHeadshots" class="stat-val orange-text">0</span>
+        </div>
+      </div>
+
+      <div class="total-banner">
+        <span>SCOR TOTAL CUMULAT</span>
+        <strong id="lcTotalScore">0</strong>
+      </div>
+
+      <div id="lcNextInfo" class="next-level-preview">
+        Urmează: <strong>Nivelul 2 — Skyline Construction</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnNextLevel" class="btn-rivals primary lg" type="button">NIVELUL URMĂTOR ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ECRAN GAME OVER ==================== -->
+  <div id="screenGameOver" class="overlay-screen hidden">
+    <div class="modal-card danger">
+      <div class="modal-badge red">TIMPUL A EXPIRAT</div>
+      <h2 class="modal-title red-text">JOC ÎNCHEIAT</h2>
+      <div id="goReason" class="reason-banner">
+        Nu ai atins pragul minim.
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">NIVEL ATINS</span>
+          <span id="goLevelReached" class="stat-val">1 / 10</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SCOR NIVEL</span>
+          <span id="goLevelScore" class="stat-val red-text">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SCOR TOTAL FINAL</span>
+          <span id="goTotalScore" class="stat-val cyan-text">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">HIGH SCORE</span>
+          <span id="goHighScore" class="stat-val gold-text">0</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnRetry" class="btn-rivals primary" type="button">↻ JOACĂ DIN NOU</button>
+        <button id="btnGoMenu" class="btn-rivals ghost" type="button">⌂ MENIU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ECRAN VICTORIE ==================== -->
+  <div id="screenVictory" class="overlay-screen hidden">
+    <div class="modal-card victory">
+      <div class="modal-badge gold">★ TOATE CELE 10 NIVELE COMPLETATE ★</div>
+      <h2 class="modal-title gold-text">VICTORIE – CAMPION DRAGOS RIVALS!</h2>
+      <div id="vicNewRecord" class="record-pill hidden">🏆 NOU RECORD PERSONAL!</div>
+      <div id="vicSkinUnlock" class="skin-unlock-banner hidden">
+        <div class="skin-unlock-text">
+          <strong>🔓 SKIN SUPREM DEBLOCAT: APEX ROYAL GOLD!</strong>
+          <span>Disponibil pentru toate cele 4 arme</span>
+        </div>
+        <button id="btnVicEquipSkin" class="mini-hud-btn gold" type="button">ECHIPEAZĂ</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">SCOR TOTAL</span>
+          <span id="vicTotalScore" class="stat-val gold-text">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ACURATEȚE MEDIE</span>
+          <span id="vicAvgAccuracy" class="stat-val cyan-text">0%</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">ȚINTE DOBORÂTE</span>
+          <span id="vicTotalHits" class="stat-val green-text">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">HEADSHOTS / HIGH SCORE</span>
+          <span id="vicHeadshotsAndHs" class="stat-val orange-text">0</span>
+        </div>
+      </div>
+
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Nivel</th>
+              <th>Arenă</th>
+              <th>Scor</th>
+              <th>Prag</th>
+              <th>Acuratețe</th>
+            </tr>
+          </thead>
+          <tbody id="vicLevelTable"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnVicPlayAgain" class="btn-rivals primary" type="button">↻ JOACĂ DIN NOU</button>
+        <button id="btnVicMenu" class="btn-rivals ghost" type="button">⌂ MENIU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

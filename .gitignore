@@ -1,0 +1,17 @@
+# Android Gradle build outputs & generated assets
+android/.gradle/
+android/local.properties
+android/app/build/
+android/app/src/main/assets/www/
+dist/
+*.apk
+*.aab
+.DS_Store
+Thumbs.db
+
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.env
+node_modules/

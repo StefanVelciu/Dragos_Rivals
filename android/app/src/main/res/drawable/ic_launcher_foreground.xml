@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Scut geometric exterior -->
+    <path
+        android:fillColor="#090D16"
+        android:pathData="M26,28 L82,28 L86,74 L54,88 L22,74 Z" />
+    <path
+        android:fillColor="#FF3B5C"
+        android:pathData="M30,32 L78,32 L81,71 L54,83 L27,71 Z" />
+    <!-- Inel reticul țintă auriu -->
+    <path
+        android:fillColor="#090D16"
+        android:fillType="evenOdd"
+        android:pathData="M54,37 A19,19 0 1,0 54,75 A19,19 0 1,0 54,37 Z M54,43 A13,13 0 1,1 54,69 A13,13 0 1,1 54,43 Z" />
+    <path
+        android:fillColor="#FACC15"
+        android:fillType="evenOdd"
+        android:pathData="M54,39 A17,17 0 1,0 54,73 A17,17 0 1,0 54,39 Z M54,43 A13,13 0 1,1 54,69 A13,13 0 1,1 54,43 Z" />
+    <!-- Linii crosshair neon cyan -->
+    <path
+        android:fillColor="#00D2FF"
+        android:pathData="M52,27h4v14h-4z M52,71h4v14h-4z M25,54h14v4h-14z M69,54h14v4h-14z" />
+    <!-- Punct central alb -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,51 A5,5 0 1,0 54,61 A5,5 0 1,0 54,51 Z" />
+</vector>
